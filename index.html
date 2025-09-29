@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <title>Hola PWA3</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Hola PWA3</h1>
+        
+        <div class="cache-status">
+            <strong>Cache Status:</strong> <span id="cacheStatus">Verificando...</span>
+        </div>
+        
+        <div class="unicorn-section">
+            <img src="unicorn.jpg" alt="Unicornio" style="max-width: 200px; height: auto;" />
+            <p>Imagen cacheada por Service Worker</p>
+        </div>
+
+        <div class="chart-section">
+            <h3>Gráfico generado dinámicamente</h3>
+            <div id="contenido">
+               
+            </div>
+        </div>
+
+        <div class="canvas-section">
+            <h3>Líneas dinámicas</h3>
+            <a href="javascript:void(0)" onclick="exhibirLineas()">Exhibir líneas</a><br />
+            <canvas id="lienzo" width="400" height="300"></canvas>
+        </div>
+
+        <div class="cache-status">
+            <h3>Información del Service Worker</h3>
+            <div id="swStatus">Registrando Service Worker...</div>
+        </div>
+    </div>
+
+    <script async src="lib1.js"></script>
+    <script async src="lib2.js"></script>
+    <script>
+        
+        if('serviceWorker' in navigator){
+            navigator.serviceWorker.register('sw.js')
+            .then(function(registration){
+                console.log('Service Worker registration successful with scope: ', registration.scope);
+                document.getElementById('swStatus').innerHTML = 
+                    '<span style="color: green;">✓ Service Worker registrado exitosamente</span><br>' +
+                    '<small>Scope: ' + registration.scope + '</small>';
+                    
+                // Verificar cache
+                verificarCache();
+            }).catch(function(err){
+                console.log('Service Worker registration failed: ', err);
+                document.getElementById('swStatus').innerHTML = 
+                    '<span style="color: red;">✗ Error al registrar Service Worker</span><br>' +
+                    '<small>' + err + '</small>';
+            });
+        } else {
+            document.getElementById('swStatus').innerHTML = 
+                '<span style="color: orange;">Service Workers no soportados en este navegador</span>';
+        }
+
+        
+        function verificarCache() {
+            if ('caches' in window) {
+                caches.open('helloWorld').then(cache => {
+                    cache.keys().then(keys => {
+                        if (keys.length > 0) {
+                            document.getElementById('cacheStatus').innerHTML = 
+                                '<span style="color: green;">Cache activo con ' + keys.length + ' recursos</span>';
+                        } else {
+                            document.getElementById('cacheStatus').innerHTML = 
+                                '<span style="color: orange;">Cache vacío</span>';
+                        }
+                    });
+                });
+            } else {
+                document.getElementById('cacheStatus').innerHTML = 
+                    '<span style="color: red;">Cache API no soportada</span>';
+            }
+        }
+    </script>
+</body>
+</html>
